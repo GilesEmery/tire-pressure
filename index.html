@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TreadReady | Worldwide Tire Pressure Guide</title>
+  <style>
+    :root {
+      --bg: #111111;
+      --panel: #1a1a1a;
+      --panel-2: #222222;
+      --line: #3a3a3a;
+      --text: #f2efe6;
+      --muted: #b7ae9c;
+      --accent: #c9853d;
+      --accent-2: #7f5a36;
+      --danger: #d55b4a;
+      --good: #7eb06e;
+      --shadow: 0 20px 50px rgba(0,0,0,0.35);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top, rgba(201,133,61,0.12), transparent 28%),
+        linear-gradient(180deg, #0d0d0d 0%, #121212 35%, #0b0b0b 100%);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .texture {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.08;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 18px 18px;
+      mask-image: radial-gradient(circle at center, black 45%, transparent 100%);
+    }
+
+    .wrap {
+      width: min(1200px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 28px 0 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 11, 11, 0.72);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background:
+        radial-gradient(circle at center, transparent 34%, var(--accent) 35%, var(--accent) 38%, transparent 39%),
+        radial-gradient(circle at center, transparent 58%, rgba(201,133,61,0.7) 59%, rgba(201,133,61,0.7) 62%, transparent 63%),
+        linear-gradient(135deg, #2b2b2b, #151515);
+      box-shadow: inset 0 0 0 7px #151515, 0 0 30px rgba(201,133,61,0.15);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 10px 23px;
+      background: rgba(201,133,61,0.5);
+      box-shadow: -12px 0 0 rgba(201,133,61,0.45), 12px 0 0 rgba(201,133,61,0.45);
+      transform: rotate(28deg);
+    }
+
+    .brand-copy h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand-copy p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .hero {
+      padding: 58px 0 32px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero-card,
+    .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 34px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      right: -60px;
+      top: -60px;
+      background: radial-gradient(circle, rgba(201,133,61,0.18), transparent 65%);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid rgba(201,133,61,0.3);
+      border-radius: 999px;
+      color: #f3cba2;
+      font-size: 0.84rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(201,133,61,0.08);
+      margin-bottom: 18px;
+    }
+
+    .hero h2 {
+      font-size: clamp(2rem, 4vw, 4rem);
+      line-height: 1.02;
+      margin: 0 0 14px;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 60ch;
+      margin: 0 0 22px;
+    }
+
+    .hero-points {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .hero-side {
+      padding: 24px;
+    }
+
+    .dial {
+      aspect-ratio: 1;
+      max-width: 360px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      border: 12px solid #1d1d1d;
+      background:
+        radial-gradient(circle at center, #161616 0 42%, #202020 42% 55%, #101010 55% 100%);
+      position: relative;
+      box-shadow: inset 0 0 40px rgba(255,255,255,0.03), 0 30px 60px rgba(0,0,0,0.45);
+    }
+
+    .dial::before {
+      content: "PSI";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      color: #f2d5b7;
+      letter-spacing: 0.22em;
+      font-weight: 800;
+    }
+
+    .needle {
+      position: absolute;
+      width: 42%;
+      height: 6px;
+      background: linear-gradient(90deg, #d7b08b, var(--accent));
+      top: 50%;
+      left: 50%;
+      transform-origin: left center;
+      transform: translateY(-50%) rotate(-30deg);
+      border-radius: 999px;
+      box-shadow: 0 0 18px rgba(201,133,61,0.45);
+    }
+
+    .needle::after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      left: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--accent);
+      box-shadow: 0 0 0 5px #1b1b1b;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .mini-stats div {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .mini-stats strong {
+      display: block;
+      font-size: 1.2rem;
+      color: #f7d5b1;
+    }
+
+    section {
+      padding: 18px 0 28px;
+    }
+
+    .section-title {
+      margin-bottom: 18px;
+    }
+
+    .section-title h3 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+    }
+
+    .section-title p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 24px;
+    }
+
+    form {
+      display: grid;
+      gap: 22px;
+    }
+
+    .group h4 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #f3cba2;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 14px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: #141414;
+      color: var(--text);
+      font: inherit;
+      outline: none;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(201,133,61,0.8);
+      transform: translateY(-1px);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 700;
+      transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      background: linear-gradient(180deg, #d49552, #b67535);
+      color: #18120c;
+      box-shadow: 0 14px 24px rgba(201,133,61,0.25);
+    }
+
+    .secondary {
+      background: #232323;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.09);
+    }
+
+    .results {
+      display: grid;
+      gap: 16px;
+    }
+
+    .result-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.015));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .result-card h4 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: #f1cba5;
+    }
+
+    .big-reading {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .reading-box {
+      background: rgba(0,0,0,0.16);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .reading-box span {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .reading-box strong {
+      font-size: 1.6rem;
+      color: var(--text);
+    }
+
+    .status {
+      display: inline-block;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .status.good { background: rgba(126,176,110,0.15); color: #b9ddb0; }
+    .status.warn { background: rgba(213,91,74,0.14); color: #ffc0b7; }
+
+    ul.notes {
+      padding-left: 18px;
+      margin: 12px 0 0;
+      color: var(--muted);
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .feature {
+      padding: 18px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.015));
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .feature strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #f1cba5;
+    }
+
+    footer {
+      padding: 28px 0 60px;
+      color: var(--muted);
+    }
+
+    .small {
+      font-size: 0.88rem;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .grid,
+      .features {
+        grid-template-columns: 1fr;
+      }
+
+      .mini-stats,
+      .fields,
+      .big-reading {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="texture"></div>
+
+  <header>
+    <div class="wrap topbar">
+      <a class="brand" href="#top">
+        <div class="brand-mark"></div>
+        <div class="brand-copy">
+          <h1>TreadReady</h1>
+          <p>Worldwide tire pressure planning for real roads</p>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero">
+      <div class="hero-card">
+        <div class="eyebrow">Rugged. Global. Driver-led.</div>
+        <h2>Know your tire pressure before the road turns rough.</h2>
+        <p>
+          TreadReady helps drivers estimate a smart cold tire pressure setup based on vehicle type,
+          tire size, road surface, weather, vehicle load, and driving conditions, all from a static site
+          that can run easily on GitHub Pages.
+        </p>
+        <div class="hero-points">
+          <div class="chip">Year • Make • Model</div>
+          <div class="chip">Tarmac • Dirt • Sand • Rock</div>
+          <div class="chip">Hot • Wet • Muddy • Cold</div>
+          <div class="chip">Load • Passengers • Cargo</div>
+        </div>
+      </div>
+
+      <div class="hero-side hero-card">
+        <div class="dial">
+          <div class="needle" id="heroNeedle"></div>
+        </div>
+        <div class="mini-stats">
+          <div>
+            <strong id="heroFront">35 PSI</strong>
+            <span>Front</span>
+          </div>
+          <div>
+            <strong id="heroRear">35 PSI</strong>
+            <span>Rear</span>
+          </div>
+          <div>
+            <strong id="heroUnit">PSI</strong>
+            <span>Units</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h3>Pressure Planner</h3>
+        <p>Enter the details yourself, then get a practical recommendation and caution notes.</p>
+      </div>
+
+      <div class="grid">
+        <div class="panel">
+          <form id="pressureForm">
+            <div class="group">
+              <h4>Vehicle</h4>
+              <div class="fields">
+                <div class="field"><label for="year">Year</label><input id="year" type="number" min="1950" max="2035" value="2020" /></div>
+                <div class="field"><label for="make">Make</label><input id="make" type="text" placeholder="Toyota" value="Toyota" /></div>
+                <div class="field"><label for="model">Model</label><input id="model" type="text" placeholder="Land Cruiser" value="Land Cruiser" /></div>
+                <div class="field"><label for="vehicleType">Vehicle Type</label>
+                  <select id="vehicleType">
+                    <option value="car">Car / Sedan</option>
+                    <option value="crossover">Crossover / SUV</option>
+                    <option value="truck">Pickup / Truck</option>
+                    <option value="van">Van</option>
+                    <option value="offroad">4x4 / Off-road Vehicle</option>
+                  </select>
+                </div>
+                <div class="field"><label for="oemFront">Baseline Front PSI</label><input id="oemFront" type="number" min="15" max="80" value="35" /></div>
+                <div class="field"><label for="oemRear">Baseline Rear PSI</label><input id="oemRear" type="number" min="15" max="80" value="38" /></div>
+                <div class="field full"><label for="tireSize">Current Tire Size</label><input id="tireSize" type="text" placeholder="265/70R17" value="265/70R17" /></div>
+              </div>
+            </div>
+
+            <div class="group">
+              <h4>Road and Weather</h4>
+              <div class="fields">
+                <div class="field"><label for="roadType">Road Type</label>
+                  <select id="roadType">
+                    <option value="tarmac">Tarmac / Highway</option>
+                    <option value="gravel">Gravel</option>
+                    <option value="dirt">Dirt</option>
+                    <option value="sand">Sand</option>
+                    <option value="mud">Mud</option>
+                    <option value="rock">Rock / Trail</option>
+                  </select>
+                </div>
+                <div class="field"><label for="weather">Weather Condition</label>
+                  <select id="weather">
+                    <option value="dry">Dry</option>
+                    <option value="wet">Wet</option>
+                    <option value="cold">Cold</option>
+                    <option value="hot">Hot</option>
+                    <option value="muddy">Muddy</option>
+                  </select>
+                </div>
+                <div class="field"><label for="temp">Ambient Temperature</label><input id="temp" type="number" value="28" /></div>
+                <div class="field"><label for="tempUnit">Temperature Unit</label>
+                  <select id="tempUnit">
+                    <option value="c">°C</option>
+                    <option value="f">°F</option>
+                  </select>
+                </div>
+                <div class="field"><label for="speed">Expected Speed</label>
+                  <select id="speed">
+                    <option value="low">Slow / Trail</option>
+                    <option value="medium">Mixed Driving</option>
+                    <option value="high">Sustained Highway</option>
+                  </select>
+                </div>
+                <div class="field"><label for="distance">Trip Distance</label><input id="distance" type="number" min="0" value="120" /></div>
+              </div>
+            </div>
+
+            <div class="group">
+              <h4>Load and Setup</h4>
+              <div class="fields">
+                <div class="field"><label for="passengers">Passengers</label><input id="passengers" type="number" min="1" max="12" value="2" /></div>
+                <div class="field"><label for="cargo">Cargo Weight</label><input id="cargo" type="number" min="0" value="80" /></div>
+                <div class="field"><label for="cargoUnit">Cargo Unit</label>
+                  <select id="cargoUnit">
+                    <option value="kg">kg</option>
+                    <option value="lb">lb</option>
+                  </select>
+                </div>
+                <div class="field"><label for="tractionGoal">Priority</label>
+                  <select id="tractionGoal">
+                    <option value="balanced">Balanced Use</option>
+                    <option value="comfort">Comfort</option>
+                    <option value="traction">Maximum Traction</option>
+                    <option value="economy">Fuel Economy</option>
+                    <option value="durability">Tire Protection</option>
+                  </select>
+                </div>
+                <div class="field full"><label for="notes">Route Notes</label><textarea id="notes" placeholder="Example: entering soft sand for 12 km, then back onto highway"></textarea></div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="primary" type="submit">Calculate Recommendation</button>
+              <button class="secondary" type="button" id="demoBtn">Load Expedition Demo</button>
+              <button class="secondary" type="reset">Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="results" id="results">
+          <div class="result-card">
+            <h4>Recommendation</h4>
+            <div class="big-reading">
+              <div class="reading-box">
+                <span>Front</span>
+                <strong id="frontPsi">35 PSI</strong>
+              </div>
+              <div class="reading-box">
+                <span>Rear</span>
+                <strong id="rearPsi">38 PSI</strong>
+              </div>
+            </div>
+            <span class="status good" id="statusPill">Road-ready setup</span>
+            <ul class="notes" id="reasonList">
+              <li>Start from your baseline cold tire pressures.</li>
+              <li>Adjustments shown here are for planning, not a replacement for your placard.</li>
+              <li>Reinflate before long, high-speed paved driving if you aired down off-road.</li>
+            </ul>
+          </div>
+
+          <div class="result-card">
+            <h4>Field Notes</h4>
+            <p class="small" id="summaryText">
+              Enter your details to generate a route-aware recommendation for your vehicle.
+            </p>
+          </div>
+
+          <div class="result-card">
+            <h4>Important Safety Reminder</h4>
+            <p class="small">
+              This planner is an estimation tool for static use. The manufacturer door placard or owner’s manual
+              should remain your normal on-road starting point. Always set tire pressure when tires are cold, and do not
+              use aggressive aired-down pressures for fast paved driving.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h3>What this static site includes</h3>
+        <p>Built for GitHub Pages, lightweight hosting, and worldwide usability without an API dependency.</p>
+      </div>
+      <div class="features">
+        <div class="feature">
+          <strong>Manual Driver Inputs</strong>
+          Drivers can enter road type, weather, temperature, load, and surface conditions directly.
+        </div>
+        <div class="feature">
+          <strong>Rugged Visual Style</strong>
+          Dark terrain-inspired UI, bold cards, and a workshop dashboard feel for travelers and overlanders.
+        </div>
+        <div class="feature">
+          <strong>GitHub Ready</strong>
+          Single-file HTML with embedded CSS and JavaScript so it can deploy easily on GitHub Pages.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap small">
+      <p><strong>TreadReady</strong> is a planning tool. For normal road use, use your vehicle placard as the primary reference.</p>
+      <p class="mono">Static HTML • CSS • Vanilla JavaScript • GitHub Pages compatible</p>
+    </div>
+  </footer>
+
+  <script>
+    const form = document.getElementById('pressureForm');
+    const frontPsi = document.getElementById('frontPsi');
+    const rearPsi = document.getElementById('rearPsi');
+    const statusPill = document.getElementById('statusPill');
+    const reasonList = document.getElementById('reasonList');
+    const summaryText = document.getElementById('summaryText');
+    const heroFront = document.getElementById('heroFront');
+    const heroRear = document.getElementById('heroRear');
+    const heroNeedle = document.getElementById('heroNeedle');
+    const demoBtn = document.getElementById('demoBtn');
+
+    function toNumber(id) {
+      return Number(document.getElementById(id).value || 0);
+    }
+
+    function toCelsius(value, unit) {
+      return unit === 'f' ? ((value - 32) * 5) / 9 : value;
+    }
+
+    function toKg(value, unit) {
+      return unit === 'lb' ? value * 0.453592 : value;
+    }
+
+    function clamp(num, min, max) {
+      return Math.min(Math.max(num, min), max);
+    }
+
+    function calculateRecommendation() {
+      const year = toNumber('year');
+      const make = document.getElementById('make').value.trim() || 'Vehicle';
+      const model = document.getElementById('model').value.trim() || '';
+      const vehicleType = document.getElementById('vehicleType').value;
+      const roadType = document.getElementById('roadType').value;
+      const weather = document.getElementById('weather').value;
+      const speed = document.getElementById('speed').value;
+      const priority = document.getElementById('tractionGoal').value;
+      const tireSize = document.getElementById('tireSize').value.trim() || 'current tire size';
+      const baselineFront = toNumber('oemFront');
+      const baselineRear = toNumber('oemRear');
+      const temp = toNumber('temp');
+      const tempUnit = document.getElementById('tempUnit').value;
+      const distance = toNumber('distance');
+      const passengers = toNumber('passengers');
+      const cargo = toKg(toNumber('cargo'), document.getElementById('cargoUnit').value);
+      const routeNotes = document.getElementById('notes').value.trim();
+
+      const tempC = toCelsius(temp, tempUnit);
+
+      let front = baselineFront;
+      let rear = baselineRear;
+      const notes = [];
+      let caution = false;
+
+      // Vehicle type base behavior
+      if (vehicleType === 'truck' || vehicleType === 'van') {
+        rear += 1;
+      }
+      if (vehicleType === 'offroad') {
+        notes.push('4x4 and off-road setups benefit from terrain-specific judgment, especially when airing down.');
+      }
+
+      // Temperature guidance
+      if (tempC < 5) {
+        front += 2;
+        rear += 2;
+        notes.push('Cold weather lowers cold tire pressure, so a modest increase helps offset the drop.');
+      } else if (tempC > 35) {
+        front += 1;
+        rear += 1;
+        notes.push('Hot weather calls for careful cold-pressure checks before driving, not bleeding down hot tires.');
+      }
+
+      // Road surface
+      switch (roadType) {
+        case 'gravel':
+          front -= 2;
+          rear -= 2;
+          notes.push('Gravel roads often benefit from a slight reduction for compliance and grip at moderate speeds.');
+          break;
+        case 'dirt':
+          front -= 3;
+          rear -= 3;
+          notes.push('Dirt-road driving often benefits from a moderate pressure reduction for stability and comfort.');
+          break;
+        case 'sand':
+          front -= 8;
+          rear -= 10;
+          caution = true;
+          notes.push('Soft sand usually requires a more significant drop to lengthen the contact patch.');
+          break;
+        case 'mud':
+          front -= 6;
+          rear -= 6;
+          caution = true;
+          notes.push('Mud often benefits from lower pressure for grip, but reinflation is important before pavement.');
+          break;
+        case 'rock':
+          front -= 7;
+          rear -= 7;
+          caution = true;
+          notes.push('Rocky terrain may benefit from airing down for grip and ride quality, but speed must stay low.');
+          break;
+        default:
+          notes.push('Tarmac driving usually stays closest to the manufacturer baseline.');
+      }
+
+      // Weather surface tweaks
+      if (weather === 'wet') {
+        front += 1;
+        rear += 1;
+        notes.push('A slight increase can help maintain shape and stability on wet paved roads.');
+      }
+      if (weather === 'muddy') {
+        front -= 2;
+        rear -= 2;
+        caution = true;
+        notes.push('Muddy surfaces may need extra compliance, depending on tread and vehicle weight.');
+      }
+
+      // Load logic
+      const passengerLoadKg = Math.max(0, passengers - 1) * 75;
+      const totalLoad = passengerLoadKg + cargo;
+      if (totalLoad > 200) {
+        rear += 2;
+        notes.push('Additional load increases the need for rear support.');
+      }
+      if (totalLoad > 400) {
+        front += 1;
+        rear += 2;
+        notes.push('Heavy load conditions call for more support, especially at the rear axle.');
+      }
+
+      // Speed logic
+      if (speed === 'high') {
+        front += 2;
+        rear += 2;
+        notes.push('Sustained highway driving favors higher pressure stability and heat management.');
+      } else if (speed === 'low' && ['sand', 'mud', 'rock', 'dirt', 'gravel'].includes(roadType)) {
+        notes.push('Lower-speed trail conditions make aired-down setups more practical than high-speed use.');
+      }
+
+      // Priority logic
+      if (priority === 'comfort') {
+        front -= 1;
+        rear -= 1;
+        notes.push('Comfort priority slightly lowers the recommendation, where safe to do so.');
+      }
+      if (priority === 'traction') {
+        front -= 1;
+        rear -= 1;
+        caution = true;
+        notes.push('Maximum traction priority pushes pressure lower, which requires disciplined speed control.');
+      }
+      if (priority === 'economy') {
+        front += 1;
+        rear += 1;
+        notes.push('Fuel economy priority slightly raises pressure for reduced rolling resistance.');
+      }
+      if (priority === 'durability') {
+        front += 1;
+        rear += 2;
+        notes.push('Tire protection priority leans toward stronger support and sidewall protection.');
+      }
+
+      if (distance > 300 && roadType === 'tarmac') {
+        front += 1;
+        rear += 1;
+        notes.push('Longer paved travel favors a more stable highway setup.');
+      }
+
+      front = clamp(Math.round(front), 16, 80);
+      rear = clamp(Math.round(rear), 16, 80);
+
+      // Caution thresholds
+      if ((baselineFront - front) >= 6 || (baselineRear - rear) >= 6) {
+        caution = true;
+      }
+
+      const statusText = caution ? 'Use caution and reinflate before fast pavement' : 'Road-ready setup';
+      statusPill.textContent = statusText;
+      statusPill.className = 'status ' + (caution ? 'warn' : 'good');
+
+      frontPsi.textContent = `${front} PSI`;
+      rearPsi.textContent = `${rear} PSI`;
+      heroFront.textContent = `${front} PSI`;
+      heroRear.textContent = `${rear} PSI`;
+
+      const avg = (front + rear) / 2;
+      const angle = ((avg - 10) / 70) * 180 - 90;
+      heroNeedle.style.transform = `translateY(-50%) rotate(${angle}deg)`;
+
+      const title = `${year || ''} ${make} ${model}`.trim();
+      summaryText.textContent = `${title} on ${roadType} in ${weather} conditions with ${tireSize}, ${passengers} passenger(s), and about ${Math.round(totalLoad)} kg of added load is best approached with a cold setup around ${front} PSI front and ${rear} PSI rear. ${routeNotes ? 'Route note: ' + routeNotes : ''}`;
+
+      reasonList.innerHTML = '';
+      const coreNotes = [
+        `Baseline used: ${baselineFront} PSI front and ${baselineRear} PSI rear.`,
+        ...notes,
+        caution
+          ? 'This recommendation includes an aired-down or situational setup. Reinflate before fast paved driving.'
+          : 'This result stays close to a normal on-road setup and should still be verified cold.'
+      ];
+
+      coreNotes.slice(0, 6).forEach(note => {
+        const li = document.createElement('li');
+        li.textContent = note;
+        reasonList.appendChild(li);
+      });
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      calculateRecommendation();
+    });
+
+    form.addEventListener('reset', () => {
+      setTimeout(calculateRecommendation, 0);
+    });
+
+    demoBtn.addEventListener('click', () => {
+      document.getElementById('year').value = 2018;
+      document.getElementById('make').value = 'Toyota';
+      document.getElementById('model').value = 'Hilux';
+      document.getElementById('vehicleType').value = 'offroad';
+      document.getElementById('oemFront').value = 36;
+      document.getElementById('oemRear').value = 38;
+      document.getElementById('tireSize').value = '265/65R17';
+      document.getElementById('roadType').value = 'sand';
+      document.getElementById('weather').value = 'hot';
+      document.getElementById('temp').value = 34;
+      document.getElementById('tempUnit').value = 'c';
+      document.getElementById('speed').value = 'low';
+      document.getElementById('distance').value = 75;
+      document.getElementById('passengers').value = 4;
+      document.getElementById('cargo').value = 220;
+      document.getElementById('cargoUnit').value = 'kg';
+      document.getElementById('tractionGoal').value = 'traction';
+      document.getElementById('notes').value = 'Crossing deep sand near the coast, then returning to tarmac later in the day.';
+      calculateRecommendation();
+    });
+
+    calculateRecommendation();
+  </script>
+</body>
+</html>
